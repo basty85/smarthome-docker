@@ -1,0 +1,62 @@
+# Bewegungslicht (Blackshome Sensor Light Blueprint)
+# IDs stammen aus der GUI und bleiben erhalten, damit die automation.* Entities stabil bleiben.
+
+automation:
+  - id: "1783265655637"
+    alias: Licht - Flur Bewegung
+    use_blueprint:
+      path: Blackshome/sensor-light.yaml
+      input:
+        motion_trigger:
+          - binary_sensor.flur_bewegungssensor_bewegung
+        light_switch:
+          entity_id: switch.flur_lichtaktor
+        include_sun: sun_disabled
+        include_bypass: []
+        ambient_light_sensor: sensor.flur_bewegungssensor_beleuchtungsstarke
+        include_ambient: ambient_enabled
+        ambient_light_options: ambient_light_option_enabled
+        time_delay: 0.5
+
+  - id: "1790354117940"
+    alias: Licht - Treppenhaus Bewegung
+    use_blueprint:
+      path: Blackshome/sensor-light.yaml
+      input:
+        motion_trigger:
+          - binary_sensor.bewegung_gruppe
+        light_switch:
+          entity_id: switch.treppenhaus_lichtaktor
+        time_delay: 0.5
+
+  - id: "1783271141765"
+    alias: Licht - Eingang hinten Bewegung
+    use_blueprint:
+      path: Blackshome/sensor-light.yaml
+      input:
+        motion_trigger:
+          - binary_sensor.eingang_hinten_bewegungssensor_bewegung
+        light_switch:
+          entity_id: switch.eingang_hinten_lichtaktor
+        include_sun: sun_disabled
+        include_bypass: []
+        ambient_light_sensor: sensor.eingang_hinten_bewegungssensor_beleuchtungsstarke
+        include_ambient: ambient_enabled
+        ambient_light_options: ambient_light_option_enabled
+        time_delay: 0.5
+
+  - id: "1783271284448"
+    alias: Licht - HWR Bewegung
+    use_blueprint:
+      path: Blackshome/sensor-light.yaml
+      input:
+        motion_trigger:
+          - binary_sensor.hwr_bewegungssensor_bewegung
+        light_switch:
+          entity_id: switch.hwr_lichtaktor
+        include_sun: sun_disabled
+        include_bypass: []
+        ambient_light_sensor: sensor.hwr_bewegungssensor_beleuchtungsstarke
+        include_ambient: ambient_enabled
+        ambient_light_options: ambient_light_option_enabled
+        time_delay: 0.5

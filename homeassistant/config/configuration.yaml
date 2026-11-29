@@ -17,7 +17,8 @@ default_config:
 # Mobile App Integration (fuer HA Companion App)
 mobile_app:
 
-# Automationen aus automations.yaml
+# GUI-Automationen landen in automations.yaml,
+# YAML-Automationen liegen thematisch in packages/ (covers, lighting, ventilation)
 automation: !include automations.yaml
 
 frontend:

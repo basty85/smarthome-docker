@@ -1,0 +1,39 @@
+# Lüftung (NIBE VVM 500) - Lüfterstufe nach Außen- vs. Innentemperatur
+# IDs stammen aus der GUI und bleiben erhalten, damit die automation.* Entities stabil bleiben.
+
+automation:
+  - id: "1783744518402"
+    alias: Lüftung - Reduzieren (außen wärmer)
+    description: Außen mehr als 2 °C wärmer als Küche -> Speed 1
+    triggers:
+      - trigger: template
+        value_template: >
+          {{ states('sensor.draussen_gw1100a_outdoor_temperature') | float
+             > states('sensor.kuche_innenraumklimasensor_temperatur') | float + 2 }}
+        for:
+          minutes: 20
+    actions:
+      - action: select.select_option
+        target:
+          entity_id: select.vvm_500_fan_speed
+        data:
+          option: Speed 1
+    mode: single
+
+  - id: "1783744872756"
+    alias: Lüftung - Normal (außen kühler)
+    description: Außen mehr als 1 °C kühler als Küche -> Normal
+    triggers:
+      - trigger: template
+        value_template: >
+          {{ states('sensor.draussen_gw1100a_outdoor_temperature') | float
+             < states('sensor.kuche_innenraumklimasensor_temperatur') | float - 1 }}
+        for:
+          minutes: 20
+    actions:
+      - action: select.select_option
+        target:
+          entity_id: select.vvm_500_fan_speed
+        data:
+          option: Normal
+    mode: single
