@@ -10,7 +10,7 @@ homeassistant:
   country: DE
   language: de
   external_url: https://home.sebastianmeyer.org
-  internal_url: http://192.168.1.37:8123
+  internal_url: https://home.sebastianmeyer.org
   packages: !include_dir_named packages
 
 # Standard-Integrationen (inkl. mobile_app, discovery, etc.)
