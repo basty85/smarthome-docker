@@ -1,6 +1,6 @@
 services:
   homeassistant:
-    image: ghcr.io/home-assistant/home-assistant:stable
+    image: ghcr.io/home-assistant/home-assistant:2026.11.3
     container_name: homeassistant
     restart: unless-stopped
     network_mode: host
@@ -52,7 +52,7 @@ services:
       - ZWAVEJS_EXTERNAL_CONFIG=/usr/src/app/store/.config-db
 
   music-assistant-server:
-    image: ghcr.io/music-assistant/server:latest
+    image: ghcr.io/music-assistant/server:2.10.14
     container_name: music-assistant-server
     restart: unless-stopped
     network_mode: host
