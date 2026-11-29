@@ -59,7 +59,7 @@ sun_next_noon ─► automation.cover_noon_shading ─► script.cover_shading_n
 - **Morgens**: Ankleide fährt runter mit offenen Lamellen (0 / 100) statt ganz zu öffnen.
 - Bewölkung kommt aus der OpenWeatherMap-Stundenvorhersage (+4 h, [`weather_template.yaml`](../homeassistant/config/packages/weather/weather_template.yaml)).
 - Ist der Sensor nicht verfügbar, gilt die Beschattung als **aus** (sichere Seite: normaler Ablauf).
-- Adaptive Cover Pro (HACS) ist installiert, aber **nicht** eingerichtet und wird nicht genutzt.
+- Adaptive Cover Pro (Marketplace, ehem. HACS) ist installiert, aber **nicht** eingerichtet und wird nicht genutzt.
 
 ## Regeln für Jalousien (Position + Tilt)
 

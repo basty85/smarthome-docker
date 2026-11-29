@@ -16,7 +16,7 @@ Das alte OpenHAB/Homegear-Setup liegt nur noch als Referenz in `01_deprecated/`.
 - Das Repo ist direkt per Volume in die laufenden Container gemountet. Jede Dateiänderung ist sofort live.
 - Keine Branch-Wechsel / Checkouts auf alte Stände, kein `git stash` / `git reset --hard` im Arbeitsverzeichnis –
   das ändert sofort die laufende Konfiguration.
-- Container schreiben als root: Laufzeitdaten (`*/data/`, `.storage/`, Datenbanken, Logs, HACS-Komponenten)
+- Container schreiben als root: Laufzeitdaten (`*/data/`, `.storage/`, Datenbanken, Logs, Marketplace-Komponenten, ehem. HACS)
   gehören nicht in Git, sondern in `.gitignore`. Neue Volumes sofort ignorieren.
 
 ## Home Assistant – Struktur

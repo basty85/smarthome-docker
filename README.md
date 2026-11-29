@@ -33,7 +33,7 @@ smarthome-docker/
 │   │   ├── climate/              # Lüftung / Wärmepumpe
 │   │   ├── energy/               # PV, Batterie, Zähler
 │   │   └── weather/              # Wettervorhersage-Sensoren
-│   └── custom_components/        # solaredge_modbus versioniert, HACS-Komponenten ignoriert
+│   └── custom_components/        # solaredge_modbus versioniert, Marketplace-Komponenten (ehem. HACS) ignoriert
 ├── enoceanmqtt/config/           # enoceanmqtt.conf (Geräte), mapping.yaml (EEP → HA)
 ├── mosquitto/config/
 ├── zwavejs/config/
@@ -70,6 +70,8 @@ Automationen und Scripts lassen sich alternativ in HA unter *Entwicklerwerkzeuge
 2. Bei HA: `check_config` mit dem neuen Image gegen eine **Kopie** der Config
 3. Container stoppen, Backup nach `backups/`, `docker compose up -d <dienst>`
 4. Logs auf `ERROR` prüfen (Custom Integrations!)
+
+Custom Integrations werden über den **Marketplace** aktualisiert (seit HA 2026.11 im Core, ersetzt HACS).
 
 ## Hardware
 
