@@ -1,124 +1,83 @@
-# 🏠 Smart Home Docker Setup
+# 🏠 Smarthome Docker
 
-This project provides a Docker-based environment for a complex Smart Home system using:
+Docker-basiertes Smarthome auf Basis von **Home Assistant**. Die komplette Konfiguration ist versioniert,
+Laufzeitdaten der Container bleiben außerhalb von Git.
 
-- **OpenHAB**: Central automation platform for ZigBee, Z-Wave, and more
-- **Homegear**: Bridge for EnOcean components like shutters, switches, etc.
-- All configuration data is versioned and stored outside the containers
+> ⚠️ Dieses Verzeichnis ist direkt in die laufenden Container gemountet – jede Dateiänderung ist sofort live.
+> Keine Checkouts alter Stände, kein `git stash` / `git reset --hard` im Arbeitsverzeichnis.
 
----
+## Dienste
 
-## 📁 Project Structure
+| Container | Image | Zweck | Web-UI |
+|---|---|---|---|
+| `homeassistant` | `ghcr.io/home-assistant/home-assistant` | Zentrale Automatisierung | http://&lt;host&gt;:8123 |
+| `mosquitto` | `eclipse-mosquitto` | MQTT-Broker (enoceanmqtt ↔ HA) | – (Port 1883) |
+| `enoceanmqtt` | `makgitdev/ha_enoceanmqtt_dev-aarch64` | EnOcean USB300 → MQTT (OPUS BRiDGE Jalousien/Rolladen) | – |
+| `zwavejs` | `zwavejs/zwave-js-ui` | Z-Wave (Aeotec Z-Stick 7), HA via WebSocket :3000 | http://&lt;host&gt;:8091 |
+| `music-assistant-server` | `ghcr.io/music-assistant/server` | Musik / Spotify | http://&lt;host&gt;:8095 |
 
-```bash
+Alle Container laufen mit `network_mode: host`. Versionen sind in [`docker-compose.yml`](docker-compose.yml) fest gepinnt.
+
+## Struktur
+
+```text
 smarthome-docker/
 ├── docker-compose.yml
-├── README.md
-├── backup-homegear.sh
-├── update-homegear-db.sh
-├── openhab/
-│   ├── conf/           # OpenHAB configuration (.items, .rules, .things, .sitemaps, etc.)
-│   ├── userdata/       # OpenHAB cache, internal DB, logs
-│   └── addons/         # Manually installed add-ons (.jar files)
-└── homegear/
-    ├── config/         # Configuration files, e.g. families/enocean.conf
-    ├── data/           # Homegear data, device IDs, keys
-    ├── logs/           # Log output from Homegear
-    ├── admin-ui/       # Homegear Admin UI
-    ├── ui/             # Homegear Web UI
-    └── db.sql*         # SQLite database files
+├── docs/                         # Doku pro Thema (siehe unten)
+├── homeassistant/config/
+│   ├── configuration.yaml
+│   ├── automations.yaml          # nur GUI-erstellte Automationen
+│   ├── packages/                 # YAML-Konfiguration nach Thema
+│   │   ├── covers/               # Jalousien & Rolladen
+│   │   ├── lighting/             # Bewegungslicht
+│   │   ├── climate/              # Lüftung / Wärmepumpe
+│   │   ├── energy/               # PV, Batterie, Zähler
+│   │   └── weather/              # Wettervorhersage-Sensoren
+│   └── custom_components/        # solaredge_modbus versioniert, HACS-Komponenten ignoriert
+├── enoceanmqtt/config/           # enoceanmqtt.conf (Geräte), mapping.yaml (EEP → HA)
+├── mosquitto/config/
+├── zwavejs/config/
+├── music-assistant/data/         # Laufzeitdaten, nicht in Git
+├── backups/                      # lokale Backups, nicht in Git
+└── 01_deprecated/                # altes OpenHAB/Homegear-Setup (Referenz, nicht in Git)
 ```
 
+## Dokumentation
 
----
+| Thema | Doku |
+|---|---|
+| Jalousien & Rolladen | [docs/covers.md](docs/covers.md) |
+| Lüftung & Wärmepumpe | [docs/climate.md](docs/climate.md) |
 
-## 🚀 Getting Started
+Regeln für Änderungen (auch für Copilot): [.github/copilot-instructions.md](.github/copilot-instructions.md).
 
-**Requirements:**
-
-- Docker & Docker Compose installed
-- System has access to USB devices:
-  - **Z-Wave**: Aeotec Z-Stick 7 (mapped to `/dev/zwave`)
-  - **EnOcean**: USB300 Stick with FTDI FT232R (mapped to `/dev/ttyUSB0`)
-- Existing configuration files for OpenHAB and Homegear
-
-### Start
+## Bedienung
 
 ```bash
-cd ~/smarthome-docker
-docker compose up -d
+docker compose up -d                         # alles starten
+docker compose restart homeassistant         # HA neu starten (nötig nach Änderungen an packages/)
+docker compose logs -f homeassistant         # Logs
+
+# HA-Konfiguration prüfen (vor jedem Commit)
+docker exec homeassistant python -m homeassistant --script check_config -c /config
 ```
 
+Automationen und Scripts lassen sich alternativ in HA unter *Entwicklerwerkzeuge → YAML* neu laden.
 
-### Stop
+## Updates
 
-```bash
-docker compose down
-```
+1. Version in `docker-compose.yml` anpassen, `docker compose pull <dienst>`
+2. Bei HA: `check_config` mit dem neuen Image gegen eine **Kopie** der Config
+3. Container stoppen, Backup nach `backups/`, `docker compose up -d <dienst>`
+4. Logs auf `ERROR` prüfen (Custom Integrations!)
 
-## Configuration Details
+## Hardware
 
+- **EnOcean:** USB300 (FTDI FT232R) → `/dev/enocean`
+- **Z-Wave:** Aeotec Z-Stick 7 (CP2102N) → `/dev/zwave`
+- USB-Geräte sind über `/dev/serial/by-id/…` gemappt (stabil über Reboots).
 
-### OpenHAB
-- **Main config**: `openhab/conf/` (items, things, rules, sitemaps)
-- **Things configured**:
-  - Z-Wave devices (Qubino Flush relays and dimmers)
-  - Philips Hue Bridge at `192.168.1.33`
-- **UI-installed add-ons** and internal data: `openhab/userdata/`
-- **Manually downloaded .jar add-ons**: `openhab/addons/`
-- **Ports**: HTTP on `8080`, HTTPS on `8443`
+## Historie
 
-### Homegear
-- **EnOcean config**: `homegear/config/families/enocean.conf`
-- **Device mapping**: `/dev/ttyUSB0` (FTDI FT232R USB UART)
-- **Database**: SQLite database files in `homegear/` directory
-- **Admin UI**: Available via Homegear web interface
-- **Backup scripts**: `backup-homegear.sh` and `update-homegear-db.sh`
-- USB access is passed into the container via `devices:` in docker-compose.yml
-
-## 🌐 Web Access
-- **OpenHAB UI**: http://localhost:8080
-- **OpenHAB HTTPS**: https://localhost:8443
-- **Homegear Admin UI**: Access via web interface (ports 2001 / 2002 / 2003 if enabled)
-
-## Live Reload & Persistence
-- Changes to .rules, .items, .things take effect immediately without restart
-
-- Add-ons and states persist due to volume binding
-
-- Homegear saves device pairing and communication data in data/
-
-## Backup & Version Control
-### Versioning via Git
-1. Example .gitignore:
-
-```bash
-openhab/userdata/
-homegear/logs/
-```
-
-2. Initialize:
-
-```bash
-git init
-git add .
-git commit -m "Initial Smart Home Docker Setup"
-```
-
-### Backup Suggestion
-Back up the entire smarthome-docker/ directory regularly, or use a cronjob to archive it.
-
-## 📝 Notes
-- Both containers use `network_mode: host` to support UDP/multicast and device discovery
-- USB devices are mapped by ID (not by `/dev/ttyUSB*`) for stability:
-  - **Z-Wave**: `usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_*` → `/dev/zwave`
-  - **EnOcean**: `usb-FTDI_FT232R_USB_UART_*` → `/dev/ttyUSB0`
-- Timezone is set to `Europe/Berlin`
-- Do not run native OpenHAB or Homegear in parallel — use Docker only!
-
-## ✅ Status
-- **Running reliably since**: 2018
-- **Last updated**: November 2025
-- **Tested on**: Raspberry Pi 3, Raspberry Pi 4, Jetson Nano
-- **Z-Wave devices**: Qubino Flush 1 Relay (ZMNHAD), Qubino Flush Dimmer (ZMNHDD)
-- **Smart Home systems**: Z-Wave, EnOcean, Philips Hue
+- **2018 – Juni 2026:** OpenHAB + Homegear (liegt in `01_deprecated/`, Git-Stand auf Commit `6c6f9c3`)
+- **seit Juni 2026:** Home Assistant, EnOcean über enoceanmqtt statt Homegear
