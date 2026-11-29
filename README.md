@@ -77,11 +77,13 @@ Custom Integrations werden über den **Marketplace** aktualisiert (seit HA 2026.
 
 | | |
 |---|---|
-| URL (intern + extern) | `https://home.sebastianmeyer.org` |
+| URL Home Assistant (intern + extern) | `https://home.sebastianmeyer.org` |
+| URL Music Assistant | `https://music.sebastianmeyer.org` (eigener Proxy-Host, im HA-Dashboard als iframe-Tab) |
 | Reverse Proxy | Nginx Proxy Manager auf `192.168.1.51` (Admin :81), Websockets an |
 | Zertifikat | Sectigo Wildcard `*.sebastianmeyer.org` inkl. Intermediate, gültig bis **12.03.2027** |
 | DNS im Heimnetz | UniFi-Gateway `192.168.1.1` – alle Geräte nutzen es als DNS (kein `8.8.8.8` direkt) |
-| Lokaler DNS-Eintrag | `home.sebastianmeyer.org → 192.168.1.51` (UniFi Policy Table), extern via DynDNS |
+| Lokale DNS-Einträge | `home.` / `music.sebastianmeyer.org → 192.168.1.51` (UniFi Policy Table) |
+| Öffentliches DNS (IONOS) | `home` = A-Record via Dynamic DNS, `music` = CNAME auf `home` |
 | Notzugang ohne Proxy | `http://192.168.1.37:8123` |
 
 `external_url` / `internal_url` stehen in `configuration.yaml` (UI dafür gesperrt).
