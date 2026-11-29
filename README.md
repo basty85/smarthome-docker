@@ -28,7 +28,7 @@ smarthome-docker/
 │   ├── configuration.yaml
 │   ├── automations.yaml          # nur GUI-erstellte Automationen
 │   ├── packages/                 # YAML-Konfiguration nach Thema
-│   │   ├── covers/               # Jalousien & Rolladen
+│   │   ├── covers/               # Jalousien, Rolladen & Beschattung
 │   │   ├── lighting/             # Bewegungslicht
 │   │   ├── climate/              # Lüftung / Wärmepumpe
 │   │   ├── energy/               # PV, Batterie, Zähler
@@ -46,7 +46,7 @@ smarthome-docker/
 
 | Thema | Doku |
 |---|---|
-| Jalousien & Rolladen | [docs/covers.md](docs/covers.md) |
+| Jalousien, Rolladen & Beschattung | [docs/covers.md](docs/covers.md) |
 | Lüftung & Wärmepumpe | [docs/climate.md](docs/climate.md) |
 
 Regeln für Änderungen (auch für Copilot): [.github/copilot-instructions.md](.github/copilot-instructions.md).

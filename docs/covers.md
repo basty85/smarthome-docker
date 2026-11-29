@@ -1,25 +1,28 @@
 # Covers – Jalousien & Rolladen
 
-Zeitgesteuerte Steuerung aller Jalousien und Rolladen in Home Assistant.
+Zeitgesteuerte Steuerung aller Jalousien und Rolladen in Home Assistant, plus wetterabhängige Beschattung im Sommerbetrieb.
 
 ## Auf einen Blick
 
-| Cover | Typ | Morgens (Sonnenaufgang) | Abends (Sonnenuntergang) |
-|---|---|---|---|
-| Musikzimmer | Rolladen | offen | 30 |
-| WC | Rolladen | offen | 30 |
-| Gästezimmer (früher Büro) | Rolladen | offen | 30 |
-| Bad | Rolladen | offen | 20 (Sichtschutz) |
-| Esszimmer | Jalousie | 100 / 100 | 20 / 25 |
-| Ankleide | Jalousie | 100 / 100 | 0 / 0 |
-| Wohnzimmer links / mitte / rechts | Jalousie | – | 100 / 100 ¹ |
-| Kinderzimmer links / oben / rechts | Jalousie | – | 0 / 0 |
-| Schlafzimmer links / oben / rechts | Jalousie | – | – |
+| Cover | Typ | Morgens (Sonnenaufgang) | Mittags (Beschattung ²) | Abends (Sonnenuntergang) |
+|---|---|---|---|---|
+| Musikzimmer | Rolladen | offen | – | 30 |
+| WC | Rolladen | offen | – | 30 |
+| Gästezimmer (früher Büro) | Rolladen | offen | – | 30 |
+| Bad | Rolladen | offen | – | 20 (Sichtschutz) |
+| Esszimmer | Jalousie | 100 / 100 | – | 20 / 25 |
+| Ankleide | Jalousie | 100 / 100, bei Beschattung ² **0 / 100** | – | 0 / 0 |
+| Wohnzimmer links | Jalousie | – | 20 / 40 | 100 / 100 ¹ |
+| Wohnzimmer mitte | Jalousie | – | 60 / 40 | 100 / 100 ¹ |
+| Wohnzimmer rechts | Jalousie | – | 20 / 45 | 100 / 100 ¹ |
+| Kinderzimmer links / oben / rechts | Jalousie | – | – | 0 / 0 |
+| Schlafzimmer links / oben / rechts | Jalousie | – | – | – |
 
 Werte: Rolladen = Position, Jalousie = Position / Tilt.
 **0 = geschlossen, 100 = offen** (gilt für Position und Tilt).
 
-¹ Westseite: wird abends geöffnet (Beschattung tagsüber, siehe „Herkunft“).
+¹ Westseite: wird abends nach der Mittagsbeschattung wieder geöffnet.
+² Nur wenn `binary_sensor.cover_beschattung` an ist – siehe [Beschattung](#beschattung-sommerbetrieb).
 
 ## Dateien
 
@@ -28,6 +31,7 @@ Alle Dateien liegen in [`homeassistant/config/packages/covers/`](../homeassistan
 | Datei | Inhalt |
 |---|---|
 | [`cover_schedule.yaml`](../homeassistant/config/packages/covers/cover_schedule.yaml) | Automationen `cover_sunrise` / `cover_sunset` (nur Zeitpunkt) und Scripts `cover_morning` / `cover_evening` (Zielwerte pro Cover) |
+| [`cover_shading.yaml`](../homeassistant/config/packages/covers/cover_shading.yaml) | Schalter `input_boolean.cover_sommerbetrieb`, `binary_sensor.cover_beschattung`, Automation `cover_noon_shading` + Script `cover_shading_noon` |
 | [`cover_scripts.yaml`](../homeassistant/config/packages/covers/cover_scripts.yaml) | Helper `script.cover_blind_set` – setzt Position + Tilt in der richtigen Reihenfolge |
 | [`cover_livingroom_scripts.yaml`](../homeassistant/config/packages/covers/cover_livingroom_scripts.yaml) | Manuelle Dashboard-Scripts `wohnzimmer_jalousien_auf` / `_zu` |
 | [`cover_groups.yaml`](../homeassistant/config/packages/covers/cover_groups.yaml) | Gruppen `cover.rolladen`, `cover.jalousien_kinderzimmer`, `cover.jalousien_schlafzimmer`, `cover.terrasse_jalousien_westseite` |
@@ -38,10 +42,24 @@ Alle Dateien liegen in [`homeassistant/config/packages/covers/`](../homeassistan
 ```
 sun: sunrise ──► automation.cover_sunrise ──► script.cover_morning
 sun: sunset  ──► automation.cover_sunset  ──► script.cover_evening
+sun_next_noon ─► automation.cover_noon_shading ─► script.cover_shading_noon   (nur bei Beschattung)
                                                   │
                          Rolladen  ◄──────────────┤ cover.set_cover_position / open_cover
                          Jalousien ◄──────────────┘ script.cover_blind_set (parallel, 1 s Abstand)
 ```
+
+## Beschattung (Sommerbetrieb)
+
+| Entity | Bedeutung |
+|---|---|
+| `input_boolean.cover_sommerbetrieb` | Saisonschalter (Dashboard) – ersetzt das Umbenennen der `*_dynamic.rules` in OpenHAB |
+| `binary_sensor.cover_beschattung` | **an** = Sommerbetrieb an **und** `sensor.weather_cloudiness_4h` < 75 % |
+
+- **Mittags** (`sensor.sun_next_noon`, Sonnenhöchststand): Westseite Wohnzimmer beschatten. Abends öffnet `cover_evening` sie wieder.
+- **Morgens**: Ankleide fährt runter mit offenen Lamellen (0 / 100) statt ganz zu öffnen.
+- Bewölkung kommt aus der OpenWeatherMap-Stundenvorhersage (+4 h, [`weather_template.yaml`](../homeassistant/config/packages/weather/weather_template.yaml)).
+- Ist der Sensor nicht verfügbar, gilt die Beschattung als **aus** (sichere Seite: normaler Ablauf).
+- Adaptive Cover Pro (HACS) ist installiert, aber **nicht** eingerichtet und wird nicht genutzt.
 
 ## Regeln für Jalousien (Position + Tilt)
 
@@ -95,15 +113,19 @@ Weitere Regeln:
 - **Zielwert ändern:** Zeile in `for_each` von `cover_morning` / `cover_evening` anpassen.
 - **Cover hinzufügen:** Rolladen in den Rolladen-Block, Jalousie in den Jalousien-Block (mit Position + Tilt).
 - **Zeitpunkt / Offset:** `offset` in den Automationen `cover_sunrise` / `cover_sunset`.
-- **Testen ohne Sonnenstand:** Entwicklerwerkzeuge → Aktionen → `script.cover_evening` oder `script.cover_blind_set`.
+- **Testen ohne Sonnenstand:** Entwicklerwerkzeuge → Aktionen → `script.cover_evening`, `script.cover_shading_noon` oder `script.cover_blind_set`.
+- **Beschattung saisonal:** `input_boolean.cover_sommerbetrieb` im Dashboard umschalten.
 - Danach diese Datei aktualisieren.
 
 ## Herkunft
 
-Übernommen aus OpenHAB (`01_deprecated/openhab/conf/rules/sunrise_static.rules`, `sunset_static.rules`).
+Übernommen aus OpenHAB (`01_deprecated/openhab/conf/rules/`).
 OpenHAB nutzte die umgekehrte Skala (0 = offen, 1 = zu): `HA = 100 − OpenHAB × 100`.
 
-Noch nicht übernommen (wetterabhängig, Bedingung: Bewölkung in 3 h < 75 %; laut readme nur im Sommer aktiv):
-
-- `noon_dynamic.rules` – Mittagsbeschattung Westseite (Wohnzimmer links 20/40, mitte 60/40, rechts 20/45)
-- `sunrise_dynamic.rules` – Ankleide bei Sonne auf 0/100 (runter, Lamellen offen), sonst ganz offen
+| OpenHAB-Regel | Home Assistant |
+|---|---|
+| `sunrise_static.rules` | `cover_morning` |
+| `sunset_static.rules` | `cover_evening` |
+| `noon_dynamic.rules` | `cover_noon_shading` → `cover_shading_noon` |
+| `sunrise_dynamic.rules` | Ankleide-Zeile in `cover_morning` |
+| Umbenennen `.rules` ↔ `.rule` (Sommer/Winter) | `input_boolean.cover_sommerbetrieb` |

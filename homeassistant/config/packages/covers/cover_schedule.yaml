@@ -47,7 +47,10 @@ script:
       - repeat:
           for_each:
             - { blind: cover.esszimmer_jalousie_cover, position: 100, tilt: 100 }
-            - { blind: cover.ankleide_jalousie_cover, position: 100, tilt: 100 }
+            # Bei Beschattung (cover_shading.yaml): runter, Lamellen offen
+            - blind: cover.ankleide_jalousie_cover
+              position: "{{ 0 if is_state('binary_sensor.cover_beschattung', 'on') else 100 }}"
+              tilt: 100
           sequence:
             - delay:
                 seconds: 1

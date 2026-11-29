@@ -1,0 +1,63 @@
+# Beschattung (Sommerbetrieb) - wetterabhängig
+#
+# input_boolean.cover_sommerbetrieb schaltet die Beschattung saisonal ein/aus
+# (ersetzt das Umbenennen der *_dynamic.rules in OpenHAB).
+# binary_sensor.cover_beschattung = Sommerbetrieb an UND Bewölkung (+4h) < 75 %.
+#
+# - Mittag (Sonnenhöchststand): Westseite Wohnzimmer beschatten
+#   (abends öffnet cover_evening die Wohnzimmer-Jalousien wieder)
+# - Morgens: Ankleide wird in cover_morning (cover_schedule.yaml) beschattet
+
+input_boolean:
+  cover_sommerbetrieb:
+    name: Sommerbetrieb Beschattung
+    icon: mdi:weather-sunny
+
+template:
+  - binary_sensor:
+      - name: Beschattung aktiv
+        unique_id: cover_beschattung
+        default_entity_id: binary_sensor.cover_beschattung
+        icon: mdi:sun-angle
+        state: >
+          {% set wolken = states('sensor.weather_cloudiness_4h') %}
+          {{ is_state('input_boolean.cover_sommerbetrieb', 'on')
+             and is_number(wolken) and wolken | float < 75 }}
+
+automation:
+  - id: cover_noon_shading
+    alias: Cover - Mittagsbeschattung
+    description: Beschattet die Westseite zum Sonnenhöchststand, wenn Beschattung aktiv ist.
+    triggers:
+      - trigger: time
+        at: sensor.sun_next_noon
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.cover_beschattung
+        state: "on"
+    actions:
+      - action: script.cover_shading_noon
+    mode: single
+
+script:
+  cover_shading_noon:
+    alias: Cover - Mittagsbeschattung
+    icon: mdi:sun-angle
+    mode: single
+    sequence:
+      - repeat:
+          for_each:
+            - { blind: cover.wohnzimmer_jalousie_links_cover, position: 20, tilt: 40 }
+            - { blind: cover.wohnzimmer_jalousie_mitte_cover, position: 60, tilt: 40 }
+            - { blind: cover.wohnzimmer_jalousie_rechts_cover, position: 20, tilt: 45 }
+          sequence:
+            - action: script.turn_on
+              target:
+                entity_id: script.cover_blind_set
+              data:
+                variables:
+                  blind: "{{ repeat.item.blind }}"
+                  position: "{{ repeat.item.position }}"
+                  tilt: "{{ repeat.item.tilt }}"
+            - delay:
+                seconds: 1
