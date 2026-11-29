@@ -1,4 +1,5 @@
 # Lüftung (NIBE VVM 500) - Lüfterstufe nach Außen- vs. Innentemperatur
+# Sensoren werden per is_number() geprüft (beim HA-Start noch 'unavailable').
 # IDs stammen aus der GUI und bleiben erhalten, damit die automation.* Entities stabil bleiben.
 
 automation:
@@ -8,8 +9,10 @@ automation:
     triggers:
       - trigger: template
         value_template: >
-          {{ states('sensor.draussen_gw1100a_outdoor_temperature') | float
-             > states('sensor.kuche_innenraumklimasensor_temperatur') | float + 2 }}
+          {% set aussen = states('sensor.draussen_gw1100a_outdoor_temperature') %}
+          {% set innen = states('sensor.kuche_innenraumklimasensor_temperatur') %}
+          {{ is_number(aussen) and is_number(innen)
+             and aussen | float > innen | float + 2 }}
         for:
           minutes: 20
     actions:
@@ -26,8 +29,10 @@ automation:
     triggers:
       - trigger: template
         value_template: >
-          {{ states('sensor.draussen_gw1100a_outdoor_temperature') | float
-             < states('sensor.kuche_innenraumklimasensor_temperatur') | float - 1 }}
+          {% set aussen = states('sensor.draussen_gw1100a_outdoor_temperature') %}
+          {% set innen = states('sensor.kuche_innenraumklimasensor_temperatur') %}
+          {{ is_number(aussen) and is_number(innen)
+             and aussen | float < innen | float - 1 }}
         for:
           minutes: 20
     actions:
