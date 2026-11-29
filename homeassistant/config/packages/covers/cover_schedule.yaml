@@ -87,7 +87,7 @@ script:
       # Jalousien
       - repeat:
           for_each:
-            - { blind: cover.esszimmer_jalousie_cover, position: 40, tilt: 25 }
+            - { blind: cover.esszimmer_jalousie_cover, position: 40, tilt: 40 }
             - { blind: cover.ankleide_jalousie_cover, position: 30, tilt: 0 }
             # Wohnzimmer (Westseite): nach der Mittagsbeschattung abends wieder öffnen
             - { blind: cover.wohnzimmer_jalousie_links_cover, position: 100, tilt: 100 }
