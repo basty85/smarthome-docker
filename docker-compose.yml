@@ -38,7 +38,7 @@ services:
     # Z-Wave JS UI (Aeotec Z-Stick 7)
     # Web UI: http://<host>:8091
     # HA integriert via WebSocket auf Port 3000
-    image: zwavejs/zwave-js-ui:latest
+    image: zwavejs/zwave-js-ui:11.27.0
     container_name: zwavejs
     restart: unless-stopped
     network_mode: host
