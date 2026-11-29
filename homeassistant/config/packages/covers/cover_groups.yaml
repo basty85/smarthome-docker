@@ -1,6 +1,17 @@
 # Cover-Gruppen (unique_ids nicht ändern, sonst entstehen neue Entities)
 
 cover:
+  # Rolladen (nur Position, kein Tilt)
+  - platform: group
+    name: Rolladen
+    unique_id: rolladen
+    entities:
+      - cover.bad_rolladen_cover
+      - cover.wc_rolladen_cover
+      - cover.music_studio_rolladen_cover
+      - cover.gastezimmer_rolladen_cover
+
+  # Jalousien (Position + Tilt)
   - platform: group
     name: Jalousien Kinderzimmer
     unique_id: kinderzimmer_jalousien

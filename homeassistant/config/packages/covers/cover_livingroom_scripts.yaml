@@ -1,54 +1,46 @@
+# Wohnzimmer-Jalousien (Westseite) - manuelle Szenen fürs Dashboard
+# Reihenfolge Position/Tilt übernimmt script.cover_blind_set (cover_scripts.yaml).
+
 script:
   wohnzimmer_jalousien_auf:
-    alias: "Jalousien Wohnzimmer alle öffnen"
+    alias: Jalousien Wohnzimmer alle öffnen
+    icon: mdi:blinds-horizontal-closed
+    mode: single
     sequence:
-      - service: number.set_value
-        target:
-          entity_id:
-            - number.wohnzimmer_jalousie_links_tilt
-            - number.wohnzimmer_jalousie_mitte_tilt
-            - number.wohnzimmer_jalousie_rechts_tilt
-        data:
-          value: 100
-
-      - delay:
-          milliseconds: 2000
-
-      - service: cover.open_cover
-        target:
-          entity_id:
-            - cover.wohnzimmer_jalousie_links_cover
-            - cover.wohnzimmer_jalousie_mitte_cover
-            - cover.wohnzimmer_jalousie_rechts_cover
-
+      - repeat:
+          for_each:
+            - { blind: cover.wohnzimmer_jalousie_links_cover, position: 100, tilt: 100 }
+            - { blind: cover.wohnzimmer_jalousie_mitte_cover, position: 100, tilt: 100 }
+            - { blind: cover.wohnzimmer_jalousie_rechts_cover, position: 100, tilt: 100 }
+          sequence:
+            - action: script.turn_on
+              target:
+                entity_id: script.cover_blind_set
+              data:
+                variables:
+                  blind: "{{ repeat.item.blind }}"
+                  position: "{{ repeat.item.position }}"
+                  tilt: "{{ repeat.item.tilt }}"
+            - delay:
+                seconds: 1
 
   wohnzimmer_jalousien_zu:
-    alias: "Jalousien Wohnzimmer schließen"
+    alias: Jalousien Wohnzimmer schließen
+    icon: mdi:blinds-horizontal
+    mode: single
     sequence:
-      - service: cover.set_cover_position
-        target:
-          entity_id:
-            - cover.wohnzimmer_jalousie_links_cover
-            - cover.wohnzimmer_jalousie_rechts_cover
-        data:
-          position: 20   # 20 = 80% zu, wenn 0=zu und 100=offen
-
-      - wait_template: >
-          {{ state_attr('cover.wohnzimmer_jalousie_links_cover', 'current_position') | int(-1) == 20
-           and state_attr('cover.wohnzimmer_jalousie_rechts_cover', 'current_position') | int(-1) == 20 }}
-        timeout:
-          seconds: 60
-
-      - service: number.set_value
-        target:
-          entity_id:
-            - number.wohnzimmer_jalousie_links_tilt
-        data:
-          value: 30
-
-      - service: number.set_value
-        target:
-          entity_id:
-            - number.wohnzimmer_jalousie_rechts_tilt
-        data:
-          value: 65
+      - repeat:
+          for_each:
+            - { blind: cover.wohnzimmer_jalousie_links_cover, position: 20, tilt: 30 }
+            - { blind: cover.wohnzimmer_jalousie_rechts_cover, position: 20, tilt: 65 }
+          sequence:
+            - action: script.turn_on
+              target:
+                entity_id: script.cover_blind_set
+              data:
+                variables:
+                  blind: "{{ repeat.item.blind }}"
+                  position: "{{ repeat.item.position }}"
+                  tilt: "{{ repeat.item.tilt }}"
+            - delay:
+                seconds: 1

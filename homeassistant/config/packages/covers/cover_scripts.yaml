@@ -1,0 +1,80 @@
+# Wiederverwendbare Cover-Scripts
+#
+# Jalousien (Position + Tilt) über OPUS BRiDGE / EnOcean D2-05-02:
+# Position- und Tilt-Befehle sind getrennte Telegramme. Am Fahrtende stellt der
+# Aktor die Lamellen selbst nach Fahrtrichtung ein, deshalb gilt:
+#   runter: Position -> warten bis erreicht -> Tilt
+#   hoch:   Tilt -> kurz warten -> Position
+#
+# Aufruf parallel (blockiert die aufrufende Automation nicht):
+#   - action: script.turn_on
+#     target:
+#       entity_id: script.cover_blind_set
+#     data:
+#       variables: { blind: cover.xyz, position: 20, tilt: 25 }
+
+script:
+  cover_blind_set:
+    alias: Cover - Jalousie setzen
+    description: Setzt Position und Tilt einer Jalousie in der richtigen Reihenfolge.
+    icon: mdi:blinds-horizontal
+    mode: parallel
+    max: 20
+    fields:
+      blind:
+        description: Jalousie (cover mit Tilt)
+        required: true
+        selector:
+          entity:
+            domain: cover
+      position:
+        description: Zielposition (0 = zu, 100 = offen)
+        required: true
+        selector:
+          number:
+            min: 0
+            max: 100
+            unit_of_measurement: "%"
+      tilt:
+        description: Lamellenwinkel (0 = zu, 100 = offen)
+        required: true
+        selector:
+          number:
+            min: 0
+            max: 100
+            unit_of_measurement: "%"
+    sequence:
+      - variables:
+          current: "{{ state_attr(blind, 'current_position') | int(100) }}"
+      - if:
+          - condition: template
+            value_template: "{{ position | int < current }}"
+        then:
+          - action: cover.set_cover_position
+            target:
+              entity_id: "{{ blind }}"
+            data:
+              position: "{{ position }}"
+          - wait_template: >
+              {{ (state_attr(blind, 'current_position') | int(-100) - position | int) | abs <= 2 }}
+            timeout: "00:01:30"
+          - delay:
+              seconds: 1
+          - action: cover.set_cover_tilt_position
+            target:
+              entity_id: "{{ blind }}"
+            data:
+              tilt_position: "{{ tilt }}"
+        else:
+          - action: cover.set_cover_tilt_position
+            target:
+              entity_id: "{{ blind }}"
+            data:
+              tilt_position: "{{ tilt }}"
+          - delay:
+              seconds: 2
+          - action: cover.set_cover_position
+            target:
+              entity_id: "{{ blind }}"
+            data:
+              position: "{{ position }}"

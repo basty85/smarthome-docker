@@ -1,8 +1,13 @@
 # Jalousien & Rolladen - zeitliche Steuerung
 #
 # Automationen bestimmen nur den Zeitpunkt (Sonnenaufgang/-untergang),
-# die Scripts enthalten die Zielpositionen pro Raum.
+# die Scripts enthalten die Zielwerte pro Cover.
 # Position/Tilt: 0 = geschlossen, 100 = offen.
+#
+# Rolladen: nur Position.
+# Jalousien: Position + Tilt über script.cover_blind_set (cover_scripts.yaml),
+#            das die richtige Reihenfolge von Position und Tilt sicherstellt.
+# Zwischen den Geräten 1 s Pause, damit keine EnOcean-Telegramme verloren gehen.
 
 automation:
   - id: cover_sunrise
@@ -33,97 +38,69 @@ script:
     icon: mdi:weather-sunset-up
     mode: single
     sequence:
-      # Esszimmer
+      # Rolladen
       - action: cover.open_cover
         target:
-          entity_id: cover.esszimmer_jalousie_cover
+          entity_id: cover.rolladen
 
-      # Ankleide
-      - action: cover.open_cover_tilt
-        target:
-          entity_id: cover.ankleide_jalousie_cover
-      - action: cover.set_cover_position
-        target:
-          entity_id: cover.ankleide_jalousie_cover
-        data:
-          position: 100
-
-      # Ostseite
-      - action: cover.open_cover
-        target:
-          entity_id:
-            - cover.bad_rolladen_cover
-            - cover.wc_rolladen_cover
-            - cover.music_studio_rolladen_cover
-            - cover.gastezimmer_rolladen_cover
+      # Jalousien
+      - repeat:
+          for_each:
+            - { blind: cover.esszimmer_jalousie_cover, position: 100, tilt: 100 }
+            - { blind: cover.ankleide_jalousie_cover, position: 100, tilt: 100 }
+          sequence:
+            - delay:
+                seconds: 1
+            - action: script.turn_on
+              target:
+                entity_id: script.cover_blind_set
+              data:
+                variables:
+                  blind: "{{ repeat.item.blind }}"
+                  position: "{{ repeat.item.position }}"
+                  tilt: "{{ repeat.item.tilt }}"
 
   cover_evening:
     alias: Cover - Abends
     icon: mdi:weather-sunset-down
     mode: single
     sequence:
-      # Esszimmer
-      - action: cover.set_cover_position
-        target:
-          entity_id: cover.esszimmer_jalousie_cover
-        data:
-          position: 38
-      - action: cover.set_cover_tilt_position
-        target:
-          entity_id: cover.esszimmer_jalousie_cover
-        data:
-          tilt_position: 31
+      # Rolladen
+      - repeat:
+          for_each:
+            - { cover: cover.music_studio_rolladen_cover, position: 30 }
+            - { cover: cover.wc_rolladen_cover, position: 30 }
+            - { cover: cover.gastezimmer_rolladen_cover, position: 30 }
+            - { cover: cover.bad_rolladen_cover, position: 20 } # Sichtschutz
+          sequence:
+            - action: cover.set_cover_position
+              target:
+                entity_id: "{{ repeat.item.cover }}"
+              data:
+                position: "{{ repeat.item.position }}"
+            - delay:
+                seconds: 1
 
-      # Ankleide
-      - action: cover.close_cover
-        target:
-          entity_id: cover.ankleide_jalousie_cover
-      - action: cover.set_cover_tilt_position
-        target:
-          entity_id: cover.ankleide_jalousie_cover
-        data:
-          tilt_position: 0
-
-      # Wohnzimmer
-      - action: cover.open_cover_tilt
-        target:
-          entity_id:
-            - cover.wohnzimmer_jalousie_links_cover
-            - cover.wohnzimmer_jalousie_mitte_cover
-            - cover.wohnzimmer_jalousie_rechts_cover
-      - action: cover.open_cover
-        target:
-          entity_id:
-            - cover.wohnzimmer_jalousie_links_cover
-            - cover.wohnzimmer_jalousie_mitte_cover
-            - cover.wohnzimmer_jalousie_rechts_cover
-
-      # Ostseite - individuelle Positionen
-      - action: cover.set_cover_position
-        target:
-          entity_id: cover.bad_rolladen_cover
-        data:
-          position: 28
-      - action: cover.set_cover_position
-        target:
-          entity_id: cover.wc_rolladen_cover
-        data:
-          position: 33
-      - action: cover.set_cover_position
-        target:
-          entity_id: cover.music_studio_rolladen_cover
-        data:
-          position: 42
-      - action: cover.set_cover_position
-        target:
-          entity_id: cover.gastezimmer_rolladen_cover
-        data:
-          position: 28
-
-      # Kinderzimmer (Gruppe aus cover_groups.yaml)
-      - action: cover.close_cover_tilt
-        target:
-          entity_id: cover.jalousien_kinderzimmer
-      - action: cover.close_cover
-        target:
-          entity_id: cover.jalousien_kinderzimmer
+      # Jalousien
+      - repeat:
+          for_each:
+            - { blind: cover.esszimmer_jalousie_cover, position: 20, tilt: 25 }
+            - { blind: cover.ankleide_jalousie_cover, position: 0, tilt: 0 }
+            # Wohnzimmer (Westseite): nach der Mittagsbeschattung abends wieder öffnen
+            - { blind: cover.wohnzimmer_jalousie_links_cover, position: 100, tilt: 100 }
+            - { blind: cover.wohnzimmer_jalousie_mitte_cover, position: 100, tilt: 100 }
+            - { blind: cover.wohnzimmer_jalousie_rechts_cover, position: 100, tilt: 100 }
+            - { blind: cover.kinderzimmer_jalousie_links_cover, position: 0, tilt: 0 }
+            - { blind: cover.kinderzimmer_jalousie_oben_cover, position: 0, tilt: 0 }
+            - { blind: cover.kinderzimmer_jalousie_rechts_cover, position: 0, tilt: 0 }
+          sequence:
+            - action: script.turn_on
+              target:
+                entity_id: script.cover_blind_set
+              data:
+                variables:
+                  blind: "{{ repeat.item.blind }}"
+                  position: "{{ repeat.item.position }}"
+                  tilt: "{{ repeat.item.tilt }}"
+            - delay:
+                seconds: 1
