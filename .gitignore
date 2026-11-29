@@ -25,16 +25,7 @@ mosquitto/data/
 mosquitto/log/
 
 # Music Assistant - runtime data
-music-assistant/data/.cache/
-music-assistant/data/*.db
-music-assistant/data/*.db-shm
-music-assistant/data/*.db-wal
-music-assistant/data/musicassistant.log
-music-assistant/data/musicassistant.log.*
-music-assistant/data/settings.json
-music-assistant/data/settings.json.backup
-music-assistant/data/webrtc_certificate.pem
-music-assistant/data/webrtc_private_key.pem
+music-assistant/data/
 
 # Home Assistant - runtime data
 homeassistant/config/tesla_fleet.key
@@ -47,12 +38,15 @@ homeassistant/config/home-assistant.log
 homeassistant/config/home-assistant.log.*
 homeassistant/config/home-assistant_v2.db*
 homeassistant/config/zigbee.db*
+homeassistant/config/image/
+homeassistant/config/.shopping_list.json
 
 # HACS - managed by HACS, not manually tracked
 homeassistant/config/custom_components/hacs/
 homeassistant/config/custom_components/adaptive_cover_pro/
 homeassistant/config/custom_components/spotifyplus/
 homeassistant/config/custom_components/xsense/
+homeassistant/config/custom_components/tapo_control/
 homeassistant/config/www/community/
 homeassistant/config/themes/
 
