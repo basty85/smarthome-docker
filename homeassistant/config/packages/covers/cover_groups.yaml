@@ -1,0 +1,32 @@
+# Cover-Gruppen (unique_ids nicht ändern, sonst entstehen neue Entities)
+
+cover:
+  - platform: group
+    name: Jalousien Kinderzimmer
+    unique_id: kinderzimmer_jalousien
+    entities:
+      - cover.kinderzimmer_jalousie_links_cover
+      - cover.kinderzimmer_jalousie_oben_cover
+      - cover.kinderzimmer_jalousie_rechts_cover
+
+  - platform: group
+    name: Jalousien Schlafzimmer
+    unique_id: schlafzimmer_jalousien
+    entities:
+      - cover.schlafzimmer_jalousie_links_cover
+      - cover.schlafzimmer_jalousie_oben_cover
+      - cover.schlafzimmer_jalousie_rechts_cover
+
+  - platform: group
+    name: Jalousien Westseite
+    unique_id: westseite_jalousien
+    entities:
+      - cover.wohnzimmer_jalousie_links_cover
+      - cover.wohnzimmer_jalousie_mitte_cover
+      - cover.wohnzimmer_jalousie_rechts_cover
+      - cover.schlafzimmer_jalousie_links_cover
+      - cover.schlafzimmer_jalousie_oben_cover
+      - cover.schlafzimmer_jalousie_rechts_cover
+      - cover.kinderzimmer_jalousie_links_cover
+      - cover.kinderzimmer_jalousie_oben_cover
+      - cover.kinderzimmer_jalousie_rechts_cover

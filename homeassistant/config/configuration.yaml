@@ -18,7 +18,8 @@ default_config:
 mobile_app:
 
 # GUI-Automationen landen in automations.yaml,
-# YAML-Automationen liegen thematisch in packages/ (covers, lighting, ventilation)
+# YAML-Konfiguration liegt thematisch in packages/<thema>/ (covers, lighting, climate, energy, weather).
+# Unterordner werden rekursiv geladen; Dateinamen müssen eindeutig sein (= Package-Name).
 automation: !include automations.yaml
 
 frontend:

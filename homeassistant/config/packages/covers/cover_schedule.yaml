@@ -120,7 +120,7 @@ script:
         data:
           position: 28
 
-      # Kinderzimmer (Gruppe aus blind_group_child.yaml)
+      # Kinderzimmer (Gruppe aus cover_groups.yaml)
       - action: cover.close_cover_tilt
         target:
           entity_id: cover.jalousien_kinderzimmer
