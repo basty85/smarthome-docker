@@ -11,7 +11,7 @@ Zeitgesteuerte Steuerung aller Jalousien und Rolladen in Home Assistant, plus we
 | Gästezimmer (früher Büro) | Rolladen | offen | – | 30 |
 | Bad | Rolladen | offen | – | 20 (Sichtschutz) |
 | Esszimmer | Jalousie | 100 / 100 | – | 20 / 25 |
-| Ankleide | Jalousie | 100 / 100, bei Beschattung ² **0 / 100** | – | 0 / 0 |
+| Ankleide ³ | Jalousie | – (sonst 100 / 100, bei Beschattung ² 0 / 100) | – | – (sonst 30 / 0) |
 | Wohnzimmer links | Jalousie | – | 20 / 40 | 100 / 100 ¹ |
 | Wohnzimmer mitte | Jalousie | – | 60 / 40 | 100 / 100 ¹ |
 | Wohnzimmer rechts | Jalousie | – | 20 / 45 | 100 / 100 ¹ |
@@ -23,6 +23,7 @@ Werte: Rolladen = Position, Jalousie = Position / Tilt.
 
 ¹ Westseite: wird abends nach der Mittagsbeschattung wieder geöffnet.
 ² Nur wenn `binary_sensor.cover_beschattung` an ist – siehe [Beschattung](#beschattung-sommerbetrieb).
+³ Derzeit aus allen Automationen entfernt (in `cover_morning` / `cover_evening` auskommentiert). Zum Reaktivieren Kommentare entfernen.
 
 ## Dateien
 
@@ -56,7 +57,7 @@ sun_next_noon ─► automation.cover_noon_shading ─► script.cover_shading_n
 | `binary_sensor.cover_beschattung` | **an** = Sommerbetrieb an **und** `sensor.weather_cloudiness_4h` < 75 % |
 
 - **Mittags** (`sensor.sun_next_noon`, Sonnenhöchststand): Westseite Wohnzimmer beschatten. Abends öffnet `cover_evening` sie wieder.
-- **Morgens**: Ankleide fährt runter mit offenen Lamellen (0 / 100) statt ganz zu öffnen.
+- **Morgens**: Ankleide fährt runter mit offenen Lamellen (0 / 100) statt ganz zu öffnen – **derzeit deaktiviert** ³.
 - Bewölkung kommt aus der OpenWeatherMap-Stundenvorhersage (+4 h, [`weather_template.yaml`](../homeassistant/config/packages/weather/weather_template.yaml)).
 - Ist der Sensor nicht verfügbar, gilt die Beschattung als **aus** (sichere Seite: normaler Ablauf).
 - Adaptive Cover Pro (Marketplace, ehem. HACS) ist installiert, aber **nicht** eingerichtet und wird nicht genutzt.

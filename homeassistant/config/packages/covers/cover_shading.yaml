@@ -7,6 +7,7 @@
 # - Mittag (Sonnenhöchststand): Westseite Wohnzimmer beschatten
 #   (abends öffnet cover_evening die Wohnzimmer-Jalousien wieder)
 # - Morgens: Ankleide wird in cover_morning (cover_schedule.yaml) beschattet
+#   (derzeit deaktiviert/auskommentiert)
 
 input_boolean:
   cover_sommerbetrieb:

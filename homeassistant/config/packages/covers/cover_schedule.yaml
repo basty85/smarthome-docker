@@ -47,10 +47,11 @@ script:
       - repeat:
           for_each:
             - { blind: cover.esszimmer_jalousie_cover, position: 100, tilt: 100 }
+            # Ankleide vorerst deaktiviert
             # Bei Beschattung (cover_shading.yaml): runter, Lamellen offen
-            - blind: cover.ankleide_jalousie_cover
-              position: "{{ 0 if is_state('binary_sensor.cover_beschattung', 'on') else 100 }}"
-              tilt: 100
+            # - blind: cover.ankleide_jalousie_cover
+            #   position: "{{ 0 if is_state('binary_sensor.cover_beschattung', 'on') else 100 }}"
+            #   tilt: 100
           sequence:
             - delay:
                 seconds: 1
@@ -88,7 +89,8 @@ script:
       - repeat:
           for_each:
             - { blind: cover.esszimmer_jalousie_cover, position: 50, tilt: 40 }
-            - { blind: cover.ankleide_jalousie_cover, position: 30, tilt: 0 }
+            # Ankleide vorerst deaktiviert
+            # - { blind: cover.ankleide_jalousie_cover, position: 30, tilt: 0 }
             # Wohnzimmer (Westseite): nach der Mittagsbeschattung abends wieder öffnen
             - { blind: cover.wohnzimmer_jalousie_links_cover, position: 100, tilt: 100 }
             - { blind: cover.wohnzimmer_jalousie_mitte_cover, position: 100, tilt: 100 }
