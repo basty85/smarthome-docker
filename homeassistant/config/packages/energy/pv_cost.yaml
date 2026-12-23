@@ -125,3 +125,18 @@ template:
       state: >
         {{ (states('sensor.pv_grid_exported_power_yearly') | float(0)
             * states('input_number.pv_grid_export_price') | float(0)) | round(2) }}
+
+    # Ersparnis: selbst genutzter PV-Strom (Erzeugung − Einspeisung) × Arbeitspreis
+    # (Grundpreis fällt ohnehin an → nicht eingerechnet)
+    - name: "PV Savings Yearly"
+      unique_id: pv_savings_yearly
+      device_class: monetary
+      unit_of_measurement: "EUR"
+      icon: mdi:piggy-bank-outline
+      availability: >
+        {{ has_value('sensor.pv_panel_production_yearly')
+           and has_value('sensor.pv_grid_exported_power_yearly') }}
+      state: >
+        {% set own = states('sensor.pv_panel_production_yearly') | float(0)
+                      - states('sensor.pv_grid_exported_power_yearly') | float(0) %}
+        {{ ([0, own] | max * states('input_number.pv_grid_import_price') | float(0)) | round(2) }}

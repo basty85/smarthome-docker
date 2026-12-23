@@ -11,6 +11,7 @@ PV-Anlage SolarEdge SE10K (PV) + SE4000H (Batterie LG RESU, Zähler M1), eingebu
 | Wechselrichter-Wirkungsgrad | `sensor.pv_inverter_effectiveness` | AC / DC (SE10K), begrenzt 0,85–1,0 |
 | Stromkosten Bezug | `sensor.pv_grid_import_cost_{daily,weekly,monthly,yearly}` | Netzbezug × Arbeitspreis + Grundpreis anteilig seit Periodenbeginn |
 | Einspeisevergütung | `sensor.pv_grid_export_compensation_{daily,…}` | Einspeisung × `input_number.pv_grid_export_price` (0,08 €/kWh) |
+| PV-Ersparnis (Jahr) | `sensor.pv_savings_yearly` | (Erzeugung − Einspeisung) × Arbeitspreis (ohne Grundpreis, fällt ohnehin an) |
 
 **Eigenverbrauchsquote vs. SolarEdge-App:** Die App rechnet nur „direkt ins Haus / Erzeugung“ und zählt
 PV-Ladung der Batterie erst beim Entladen. HA zählt PV→Batterie sofort als Eigenverbrauch
@@ -25,7 +26,7 @@ Alle Dateien liegen in [`homeassistant/config/packages/energy/`](../homeassistan
 | [`pv_template.yaml`](../homeassistant/config/packages/energy/pv_template.yaml) | Quoten, Leistungsflüsse in W (PV→Haus, Netz→Haus, Batterie laden/entladen, Hausverbrauch, …) |
 | [`pv_sensor.yaml`](../homeassistant/config/packages/energy/pv_sensor.yaml) | Riemann-Integrale W → kWh (Batterie, Hausverbrauch, PV→Haus), 24h-Mittel Wirkungsgrad |
 | [`pv_utility_meter.yaml`](../homeassistant/config/packages/energy/pv_utility_meter.yaml) | Tages-/Wochen-/Monats-/Jahreszähler |
-| [`pv_cost.yaml`](../homeassistant/config/packages/energy/pv_cost.yaml) | Strompreise (`input_number`) und Kosten-/Vergütungssensoren je Periode |
+| [`pv_cost.yaml`](../homeassistant/config/packages/energy/pv_cost.yaml) | Strompreise (`input_number`), Kosten-/Vergütungssensoren je Periode, PV-Ersparnis |
 
 ## Strompreise
 
