@@ -1,56 +1,71 @@
+# Tages-/Wochen-/Monats-/Jahreszähler – Doku: docs/energy.md
+# SolarEdge-Zähler (SE10K, M1) laufen nie rückwärts → periodically_resetting: false,
+# damit Energie während HA-Neustarts / Modbus-Ausfällen mitgezählt wird.
 utility_meter:
   pv_panel_production_daily:
     source: sensor.technikraum_solaredge_se10k_ac_energy_kwh
     name: PV Panel Production Daily
     cycle: daily
+    periodically_resetting: false
   pv_panel_production_weekly:
     source: sensor.technikraum_solaredge_se10k_ac_energy_kwh
     name: PV Panel Production Weekly
     cycle: weekly
+    periodically_resetting: false
   pv_panel_production_monthly:
     source: sensor.technikraum_solaredge_se10k_ac_energy_kwh
     name: PV Panel Production Monthly
     cycle: monthly
+    periodically_resetting: false
   pv_panel_production_yearly:
     source: sensor.technikraum_solaredge_se10k_ac_energy_kwh
     name: PV Panel Production Yearly
     cycle: yearly
+    periodically_resetting: false
 
 
   pv_grid_imported_power_daily:
     source: sensor.technikraum_solaredge_se4000h_m1_imported_kwh
     name: PV Grid Imported Power Daily
     cycle: daily
+    periodically_resetting: false
   pv_grid_imported_power_weekly:
     source: sensor.technikraum_solaredge_se4000h_m1_imported_kwh
     name: PV Grid Imported Power Weekly
     cycle: weekly
+    periodically_resetting: false
   pv_grid_imported_power_monthly:
     source: sensor.technikraum_solaredge_se4000h_m1_imported_kwh
     name: PV Grid Imported Power Monthly
     cycle: monthly
+    periodically_resetting: false
   pv_grid_imported_power_yearly:
     source: sensor.technikraum_solaredge_se4000h_m1_imported_kwh
     name: PV Grid Imported Power Yearly
     cycle: yearly
+    periodically_resetting: false
 
 
   pv_grid_exported_power_daily:
     source: sensor.technikraum_solaredge_se4000h_m1_exported_kwh
     name: PV Grid Exported Power Daily
     cycle: daily
+    periodically_resetting: false
   pv_grid_exported_power_weekly:
     source: sensor.technikraum_solaredge_se4000h_m1_exported_kwh
     name: PV Grid Exported Power Weekly
     cycle: weekly
+    periodically_resetting: false
   pv_grid_exported_power_monthly:
     source: sensor.technikraum_solaredge_se4000h_m1_exported_kwh
     name: PV Grid Exported Power Monthly
     cycle: monthly
+    periodically_resetting: false
   pv_grid_exported_power_yearly:
     source: sensor.technikraum_solaredge_se4000h_m1_exported_kwh
     name: PV Grid Exported Power Yearly
     cycle: yearly
+    periodically_resetting: false
 
 
   pv_panel_to_house_daily:
@@ -90,36 +105,36 @@ utility_meter:
 
 
   pv_battery_in_daily:
-    source: sensor.pv_battery_in_kwh
+    source: sensor.pv_battery_charge_kwh
     name: PV Battery In Daily
     cycle: daily
   pv_battery_in_weekly:
-    source: sensor.pv_battery_in_kwh
+    source: sensor.pv_battery_charge_kwh
     name: PV Battery In Weekly
     cycle: weekly
   pv_battery_in_monthly:
-    source: sensor.pv_battery_in_kwh
+    source: sensor.pv_battery_charge_kwh
     name: PV Battery In Monthly
     cycle: monthly
   pv_battery_in_yearly:
-    source: sensor.pv_battery_in_kwh
+    source: sensor.pv_battery_charge_kwh
     name: PV Battery In Yearly
     cycle: yearly
 
 
   pv_battery_out_daily:
-    source: sensor.pv_battery_out_kwh
+    source: sensor.pv_battery_discharge_kwh
     name: PV Battery Out Daily
     cycle: daily
   pv_battery_out_weekly:
-    source: sensor.pv_battery_out_kwh
+    source: sensor.pv_battery_discharge_kwh
     name: PV Battery Out Weekly
     cycle: weekly
   pv_battery_out_monthly:
-    source: sensor.pv_battery_out_kwh
+    source: sensor.pv_battery_discharge_kwh
     name: PV Battery Out Monthly
     cycle: monthly
   pv_battery_out_yearly:
-    source: sensor.pv_battery_out_kwh
+    source: sensor.pv_battery_discharge_kwh
     name: PV Battery Out Yearly
     cycle: yearly

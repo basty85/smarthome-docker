@@ -3,6 +3,8 @@ services:
     image: ghcr.io/home-assistant/home-assistant:2026.12.3
     container_name: homeassistant
     restart: unless-stopped
+    # Default 10 s reicht HA nicht → SIGKILL, Restore-State/Utility-Meter verlieren Werte
+    stop_grace_period: 2m
     network_mode: host
     privileged: true
     volumes:
