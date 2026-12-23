@@ -9,6 +9,8 @@ PV-Anlage SolarEdge SE10K (PV) + SE4000H (Batterie LG RESU, Zähler M1), eingebu
 | Eigenverbrauchsquote | `sensor.pv_selfconsumption_ratio` | (Erzeugung − Einspeisung) / Erzeugung (Tag) |
 | Autarkiequote | `sensor.pv_autarkie_ratio` | 1 − Netzbezug / Hausverbrauch (Tag) |
 | Wechselrichter-Wirkungsgrad | `sensor.pv_inverter_effectiveness` | AC / DC (SE10K), begrenzt 0,85–1,0 |
+| Stromkosten Bezug | `sensor.pv_grid_import_cost_{daily,weekly,monthly,yearly}` | Netzbezug × Arbeitspreis + Grundpreis anteilig seit Periodenbeginn |
+| Einspeisevergütung | `sensor.pv_grid_export_compensation_{daily,…}` | Einspeisung × `input_number.pv_grid_export_price` (0,08 €/kWh) |
 
 **Eigenverbrauchsquote vs. SolarEdge-App:** Die App rechnet nur „direkt ins Haus / Erzeugung“ und zählt
 PV-Ladung der Batterie erst beim Entladen. HA zählt PV→Batterie sofort als Eigenverbrauch
@@ -23,6 +25,24 @@ Alle Dateien liegen in [`homeassistant/config/packages/energy/`](../homeassistan
 | [`pv_template.yaml`](../homeassistant/config/packages/energy/pv_template.yaml) | Quoten, Leistungsflüsse in W (PV→Haus, Netz→Haus, Batterie laden/entladen, Hausverbrauch, …) |
 | [`pv_sensor.yaml`](../homeassistant/config/packages/energy/pv_sensor.yaml) | Riemann-Integrale W → kWh (Batterie, Hausverbrauch, PV→Haus), 24h-Mittel Wirkungsgrad |
 | [`pv_utility_meter.yaml`](../homeassistant/config/packages/energy/pv_utility_meter.yaml) | Tages-/Wochen-/Monats-/Jahreszähler |
+| [`pv_cost.yaml`](../homeassistant/config/packages/energy/pv_cost.yaml) | Strompreise (`input_number`) und Kosten-/Vergütungssensoren je Periode |
+
+## Strompreise
+
+Tarif: Naturwerke „Naturstrom Premium classic“ (Festpreis, keine API) – Werte aus Rechnung / CHECK24.
+
+| Helper | Wert | Bedeutung |
+|---|---|---|
+| `input_number.pv_grid_import_price` | 0,2969 €/kWh | Arbeitspreis brutto |
+| `input_number.pv_grid_base_price` | 199,97 €/Jahr | Grundpreis brutto |
+| `input_number.pv_grid_export_price` | 0,08 €/kWh | Einspeisevergütung |
+
+- Gegenprobe Jahresrechnung 07.09.2025–06.09.2026: 8.551 kWh × 0,2969 + 199,97 = 2.738,76 € ✔
+- Preise stehen **nur** in `pv_cost.yaml` (`initial:` → wird bei jedem HA-Start gesetzt, Änderungen in der UI gehen beim Neustart verloren).
+- Das Energie-Dashboard nutzt `pv_grid_import_price` / `pv_grid_export_price` als Preis-Entity (Netz → Preis-Entity);
+  den Grundpreis kennt das Dashboard nicht → Dashboard-Kosten < Kostensensoren.
+- Grundpreis-Anteil = Tage seit `last_reset` des Utility-Meters / 365 × Grundpreis.
+- Kosten = Menge der Periode × **aktueller** Preis → eine Preisänderung wirkt rückwirkend auf die laufende Periode.
 
 ## Utility-Meter
 

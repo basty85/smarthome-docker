@@ -1,0 +1,127 @@
+# Strompreise + Kosten/Vergütung je Periode – Doku: docs/energy.md
+# Tarif: Naturwerke „Naturstrom Premium classic“ (Festpreis). Preise nur hier ändern
+# (initial: wird bei jedem HA-Start gesetzt), Energie-Dashboard nutzt dieselben Entities.
+# Hinweis: Preisänderung wirkt rückwirkend auf die laufende Periode (Menge × aktueller Preis).
+input_number:
+  pv_grid_import_price:
+    name: Strompreis Bezug
+    unit_of_measurement: "EUR/kWh"
+    min: 0
+    max: 1
+    step: 0.0001
+    initial: 0.2969
+    mode: box
+    icon: mdi:cash-minus
+  pv_grid_base_price:
+    name: Strom Grundpreis
+    unit_of_measurement: "EUR/a"
+    min: 0
+    max: 1000
+    step: 0.01
+    initial: 199.97
+    mode: box
+    icon: mdi:cash-lock
+  pv_grid_export_price:
+    name: Einspeisevergütung
+    unit_of_measurement: "EUR/kWh"
+    min: 0
+    max: 1
+    step: 0.0001
+    initial: 0.08
+    mode: box
+    icon: mdi:cash-plus
+
+template:
+  - sensor:
+    # Arbeitspreis × kWh + Grundpreis zeitanteilig seit Periodenbeginn (last_reset)
+    - name: "PV Grid Import Cost Daily"
+      unique_id: pv_grid_import_cost_daily
+      device_class: monetary
+      unit_of_measurement: "EUR"
+      icon: mdi:cash-minus
+      availability: "{{ has_value('sensor.pv_grid_imported_power_daily') and state_attr('sensor.pv_grid_imported_power_daily', 'last_reset') is not none }}"
+      state: >
+        {% set kwh = states('sensor.pv_grid_imported_power_daily') | float(0) %}
+        {% set start = as_datetime(state_attr('sensor.pv_grid_imported_power_daily', 'last_reset')) %}
+        {% set days = (now() - start).total_seconds() / 86400 %}
+        {{ (kwh * states('input_number.pv_grid_import_price') | float(0)
+            + days / 365 * states('input_number.pv_grid_base_price') | float(0)) | round(2) }}
+
+    - name: "PV Grid Import Cost Weekly"
+      unique_id: pv_grid_import_cost_weekly
+      device_class: monetary
+      unit_of_measurement: "EUR"
+      icon: mdi:cash-minus
+      availability: "{{ has_value('sensor.pv_grid_imported_power_weekly') and state_attr('sensor.pv_grid_imported_power_weekly', 'last_reset') is not none }}"
+      state: >
+        {% set kwh = states('sensor.pv_grid_imported_power_weekly') | float(0) %}
+        {% set start = as_datetime(state_attr('sensor.pv_grid_imported_power_weekly', 'last_reset')) %}
+        {% set days = (now() - start).total_seconds() / 86400 %}
+        {{ (kwh * states('input_number.pv_grid_import_price') | float(0)
+            + days / 365 * states('input_number.pv_grid_base_price') | float(0)) | round(2) }}
+
+    - name: "PV Grid Import Cost Monthly"
+      unique_id: pv_grid_import_cost_monthly
+      device_class: monetary
+      unit_of_measurement: "EUR"
+      icon: mdi:cash-minus
+      availability: "{{ has_value('sensor.pv_grid_imported_power_monthly') and state_attr('sensor.pv_grid_imported_power_monthly', 'last_reset') is not none }}"
+      state: >
+        {% set kwh = states('sensor.pv_grid_imported_power_monthly') | float(0) %}
+        {% set start = as_datetime(state_attr('sensor.pv_grid_imported_power_monthly', 'last_reset')) %}
+        {% set days = (now() - start).total_seconds() / 86400 %}
+        {{ (kwh * states('input_number.pv_grid_import_price') | float(0)
+            + days / 365 * states('input_number.pv_grid_base_price') | float(0)) | round(2) }}
+
+    - name: "PV Grid Import Cost Yearly"
+      unique_id: pv_grid_import_cost_yearly
+      device_class: monetary
+      unit_of_measurement: "EUR"
+      icon: mdi:cash-minus
+      availability: "{{ has_value('sensor.pv_grid_imported_power_yearly') and state_attr('sensor.pv_grid_imported_power_yearly', 'last_reset') is not none }}"
+      state: >
+        {% set kwh = states('sensor.pv_grid_imported_power_yearly') | float(0) %}
+        {% set start = as_datetime(state_attr('sensor.pv_grid_imported_power_yearly', 'last_reset')) %}
+        {% set days = (now() - start).total_seconds() / 86400 %}
+        {{ (kwh * states('input_number.pv_grid_import_price') | float(0)
+            + days / 365 * states('input_number.pv_grid_base_price') | float(0)) | round(2) }}
+
+    - name: "PV Grid Export Compensation Daily"
+      unique_id: pv_grid_export_compensation_daily
+      device_class: monetary
+      unit_of_measurement: "EUR"
+      icon: mdi:cash-plus
+      availability: "{{ has_value('sensor.pv_grid_exported_power_daily') }}"
+      state: >
+        {{ (states('sensor.pv_grid_exported_power_daily') | float(0)
+            * states('input_number.pv_grid_export_price') | float(0)) | round(2) }}
+
+    - name: "PV Grid Export Compensation Weekly"
+      unique_id: pv_grid_export_compensation_weekly
+      device_class: monetary
+      unit_of_measurement: "EUR"
+      icon: mdi:cash-plus
+      availability: "{{ has_value('sensor.pv_grid_exported_power_weekly') }}"
+      state: >
+        {{ (states('sensor.pv_grid_exported_power_weekly') | float(0)
+            * states('input_number.pv_grid_export_price') | float(0)) | round(2) }}
+
+    - name: "PV Grid Export Compensation Monthly"
+      unique_id: pv_grid_export_compensation_monthly
+      device_class: monetary
+      unit_of_measurement: "EUR"
+      icon: mdi:cash-plus
+      availability: "{{ has_value('sensor.pv_grid_exported_power_monthly') }}"
+      state: >
+        {{ (states('sensor.pv_grid_exported_power_monthly') | float(0)
+            * states('input_number.pv_grid_export_price') | float(0)) | round(2) }}
+
+    - name: "PV Grid Export Compensation Yearly"
+      unique_id: pv_grid_export_compensation_yearly
+      device_class: monetary
+      unit_of_measurement: "EUR"
+      icon: mdi:cash-plus
+      availability: "{{ has_value('sensor.pv_grid_exported_power_yearly') }}"
+      state: >
+        {{ (states('sensor.pv_grid_exported_power_yearly') | float(0)
+            * states('input_number.pv_grid_export_price') | float(0)) | round(2) }}
