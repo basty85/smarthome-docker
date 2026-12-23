@@ -63,8 +63,13 @@ Tarif: Naturwerke „Naturstrom Premium classic“ (Festpreis, keine API) – We
   Dann wird Energie, die während HA-Neustart oder Modbus-Ausfall (`unavailable`) erzeugt wurde, nachgezählt.
 - Batterie-Meter nutzen die eigenen Integrale, **nicht** `…_battery1_charged/discharged`:
   Diese Zähler der Batterie setzen sich unregelmäßig zurück und sind deshalb in HA deaktiviert.
-- `sensor.pv_battery_charge_kwh` hat seit einem Ausreißer am 07.07.2026 einen absurden Absolutwert (~505 MWh);
-  die Deltas (Meter, Energie-Dashboard) stimmen.
+- Ausreißer 07.07.2026 17:00 (einmalig, Einrichtungsphase): `pv_battery_charge_kwh`, `pv_house_consumption_kwh`,
+  `pv_panel_to_house_kwh` sprangen um ~504/222/211 MWh. Langzeitstatistik (inkl. aller Meter) am 23.12.2026 per
+  `recorder/adjust_sum_statistics` bereinigt, Jahreszähler per `utility_meter.calibrate` korrigiert.
+  Der **Absolutwert** der drei Integrationssensoren bleibt hoch – irrelevant, ausgewertet werden nur Deltas.
+- Korrekturen dieser Art: HA-Token in `.env` (`HA_TOKEN`, siehe `.env.example`). Nach `calibrate` auf einen
+  `total_increasing`-Zähler entsteht in der Statistik ein Reset-Sprung (+ neuer Wert) → im 5-min-Block danach
+  ebenfalls per `adjust_sum_statistics` ausgleichen.
 - HA-Container hat `stop_grace_period: 2m` (docker-compose). Ohne das killt Docker HA nach 10 s,
   der Restore-State ist dann bis zu 15 min alt und Tageszähler verlieren Werte.
 
